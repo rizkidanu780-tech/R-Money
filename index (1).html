@@ -1,0 +1,1174 @@
+                                            <!DOCTYPE html>
+                                            <html lang="id">
+                                            <head>
+                                                <meta charset="UTF-8">
+                                                <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+                                                <title>Dompet Harian</title>
+                                                <style>
+                                                    /* ==============================
+                                                       1. VARIABEL & TEMA (THEMING)
+                                                       ============================== */
+                                                    :root {
+                                                        /* Warna Tema Terang (Default) */
+                                                        --bg-color: #f4f7f6;
+                                                        --card-bg: #ffffff;
+                                                        --text-primary: #333333;
+                                                        --text-secondary: #777777;
+                                                        --accent-color: #4CAF50; /* Hijau Utama */
+                                                        --border-color: #e0e0e0;
+                                                        --income-color: #4CAF50;
+                                                        --expense-color: #F44336;
+                                                        --shadow: 0 4px 12px rgba(0,0,0,0.05);
+                                                        --border-accent: 1px solid #4CAF50; /* Aksen Border */
+                                                    }
+                                            
+                                                    /* Tema Malam (Gelap) */
+                                                    body.dark-theme {
+                                                        --bg-color: #121212;
+                                                        --card-bg: #1e1e1e;
+                                                        --text-primary: #e0e0e0;
+                                                        --text-secondary: #a0a0a0;
+                                                        --accent-color: #66BB6A; /* Hijau Lebih Terang */
+                                                        --border-color: #333333;
+                                                        --income-color: #81C784;
+                                                        --expense-color: #E57373;
+                                                        --shadow: 0 4px 12px rgba(0,0,0,0.3);
+                                                        --border-accent: 1px solid #66BB6A; /* Aksen Border */
+                                                    }
+                                            
+                                                    /* ==============================
+                                                       2. RESET & UMUM (GLOBAL)
+                                                       ============================== */
+                                                    * {
+                                                        box-sizing: border-box;
+                                                        margin: 0;
+                                                        padding: 0;
+                                                        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+                                                        transition: background-color 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+                                                    }
+                                            
+                                                    body {
+                                                        background-color: var(--bg-color);
+                                                        color: var(--text-primary);
+                                                        padding-bottom: 80px; /* Spasi untuk navbar */
+                                                        padding-top: 10px;
+                                                    }
+                                            
+                                                    /* ==============================
+                                                       3. KOMPONEN UMUM
+                                                       ============================== */
+                                                    .container {
+                                                        max-width: 600px;
+                                                        margin: 0 auto;
+                                                        padding: 0 15px;
+                                                    }
+                                            
+                                                    h2 { margin-bottom: 15px; color: var(--text-primary); }
+                                            
+                                                    /* Terapkan Border Beraksen pada Card */
+                                                    .card {
+                                                        background: var(--card-bg);
+                                                        border-radius: 16px;
+                                                        padding: 20px;
+                                                        margin-bottom: 20px;
+                                                        box-shadow: var(--shadow);
+                                                        border: var(--border-accent); /* Border Tema */
+                                                    }
+                                            
+                                                    .btn {
+                                                        background-color: var(--accent-color);
+                                                        color: white;
+                                                        padding: 12px 20px;
+                                                        border: none;
+                                                        border-radius: 8px;
+                                                        cursor: pointer;
+                                                        font-weight: 600;
+                                                        font-size: 16px;
+                                                        transition: opacity 0.2s;
+                                                    }
+                                                    .btn:active { opacity: 0.8; }
+                                                    .btn-secondary { background-color: var(--text-secondary); }
+                                                    .btn-block { width: 100%; display: block; margin-top: 10px; }
+                                            
+                                                    input, select {
+                                                        width: 100%;
+                                                        padding: 12px;
+                                                        margin-bottom: 15px;
+                                                        border: 1px solid var(--border-color);
+                                                        border-radius: 8px;
+                                                        background: var(--card-bg);
+                                                        color: var(--text-primary);
+                                                        font-size: 16px;
+                                                    }
+                                            
+                                                    input:focus, select:focus {
+                                                        outline: none;
+                                                        border-color: var(--accent-color);
+                                                    }
+                                            
+                                                    label { display: block; margin-bottom: 5px; color: var(--text-secondary); font-size: 14px; }
+                                            
+                                                    .badge {
+                                                        font-size: 12px;
+                                                        padding: 4px 8px;
+                                                        border-radius: 4px;
+                                                        font-weight: bold;
+                                                    }
+                                            
+                                                    /* ==============================
+                                                       4. HEADER & SALDO
+                                                       ============================== */
+                                                    .app-header {
+                                                        display: flex;
+                                                        justify-content: space-between;
+                                                        align-items: center;
+                                                        margin-bottom: 20px;
+                                                    }
+                                                    
+                                                    .header-title {
+                                                        font-size: 22px;
+                                                        font-weight: bold;
+                                                        color: var(--accent-color);
+                                                    }
+                                            
+                                                    .greeting {
+                                                        font-size: 14px;
+                                                        color: var(--text-secondary);
+                                                        margin-bottom: 5px;
+                                                    }
+                                            
+                                                    .saldo-card {
+                                                        background: var(--accent-color);
+                                                        color: white;
+                                                        padding: 25px;
+                                                        border-radius: 16px;
+                                                        text-align: center;
+                                                        margin-bottom: 20px;
+                                                        box-shadow: var(--shadow);
+                                                    }
+                                                    .saldo-label { font-size: 14px; opacity: 0.9; margin-bottom: 8px; }
+                                                    .saldo-value { font-size: 36px; font-weight: bold; margin-bottom: 15px; }
+                                                    
+                                                    .saldo-actions {
+                                                        display: flex;
+                                                        gap: 10px;
+                                                        justify-content: center;
+                                                    }
+                                                    .btn-action {
+                                                        background: rgba(255,255,255,0.2);
+                                                        color: white;
+                                                        padding: 8px 15px;
+                                                        border-radius: 20px;
+                                                        font-size: 14px;
+                                                        border: 1px solid rgba(255,255,255,0.3);
+                                                    }
+                                            
+                                                    /* ==============================
+                                                       5. NAVIGATION BAR (BAWAH)
+                                                       ============================== */
+                                                    .nav-bar {
+                                                        position: fixed;
+                                                        bottom: 0;
+                                                        left: 0;
+                                                        width: 100%;
+                                                        background: var(--card-bg);
+                                                        border-top: var(--border-accent); /* Border Tema */
+                                                        display: flex;
+                                                        justify-content: space-around;
+                                                        padding: 15px 0;
+                                                        z-index: 1000;
+                                                        box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+                                                    }
+                                            
+                                                    .nav-item {
+                                                        text-align: center;
+                                                        color: var(--text-secondary);
+                                                        text-decoration: none;
+                                                        font-size: 12px;
+                                                        background: none;
+                                                        border: none;
+                                                        cursor: pointer;
+                                                        flex: 1;
+                                                    }
+                                            
+                                                    .nav-item.active { color: var(--accent-color); font-weight: bold; }
+                                                    .nav-icon { font-size: 20px; margin-bottom: 4px; display: block; }
+                                            
+                                                    /* ==============================
+                                                       6. HALAMAN (PAGE)
+                                                       ============================== */
+                                                    .page { display: none; }
+                                                    .page.active { display: block; animation: fadeIn 0.3s; }
+                                                    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+                                            
+                                                    /* ==============================
+                                                       7. MENU: DASHBOARD (HOME)
+                                                       ============================== */
+                                                    .summary-cards {
+                                                        display: flex;
+                                                        gap: 15px;
+                                                        margin-bottom: 20px;
+                                                    }
+                                                    .summary-card {
+                                                        flex: 1;
+                                                        padding: 15px;
+                                                        border-radius: 12px;
+                                                        text-align: center;
+                                                        border: var(--border-accent); /* Border Tema */
+                                                    }
+                                                    .summary-title { font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; }
+                                                    .summary-value { font-size: 18px; font-weight: bold; }
+                                                    .income-value { color: var(--income-color); }
+                                                    .expense-value { color: var(--expense-color); }
+                                            
+                                                    /* ==============================
+                                                       8. MENU: TAMBAH TRANSAKSI
+                                                       ============================== */
+                                                    .type-selector {
+                                                        display: flex;
+                                                        gap: 15px;
+                                                        margin-bottom: 15px;
+                                                    }
+                                            
+                                                    .type-btn {
+                                                        flex: 1;
+                                                        padding: 12px;
+                                                        text-align: center;
+                                                        border: 1px solid var(--border-color);
+                                                        border-radius: 8px;
+                                                        cursor: pointer;
+                                                        color: var(--text-secondary);
+                                                    }
+                                            
+                                                    .type-btn.active.income {
+                                                        background-color: rgba(76, 175, 80, 0.1);
+                                                        border-color: var(--income-color);
+                                                        color: var(--income-color);
+                                                        font-weight: bold;
+                                                    }
+                                                    
+                                                    .type-btn.active.expense {
+                                                        background-color: rgba(244, 67, 54, 0.1);
+                                                        border-color: var(--expense-color);
+                                                        color: var(--expense-color);
+                                                        font-weight: bold;
+                                                    }
+                                            
+                                                    /* ==============================
+                                                       9. MENU: RIWAYAT (HISTORY)
+                                                       ============================== */
+                                                    .history-controls {
+                                                        display: flex;
+                                                        gap: 10px;
+                                                        margin-bottom: 15px;
+                                                    }
+                                            
+                                                    .history-list { list-style: none; }
+                                                    
+                                                    .history-item {
+                                                        background: var(--card-bg);
+                                                        padding: 15px;
+                                                        margin-bottom: 10px;
+                                                        border-radius: 12px;
+                                                        display: flex;
+                                                        justify-content: space-between;
+                                                        align-items: center;
+                                                        border: var(--border-accent); /* Border Tema */
+                                                    }
+                                                    
+                                                    .item-left { display: flex; align-items: center; gap: 12px; }
+                                                    .item-icon { font-size: 24px; width: 40px; text-align: center; }
+                                                    .item-details { display: flex; flex-direction: column; }
+                                                    .item-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+                                                    .item-category { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+                                                    
+                                                    .item-right { text-align: right; }
+                                                    .item-amount { font-size: 16px; font-weight: bold; }
+                                                    .item-amount.income { color: var(--income-color); }
+                                                    .item-amount.expense { color: var(--expense-color); }
+                                                    .item-date { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+                                            
+                                                    /* Filter/Search */
+                                                    .search-box { margin-bottom: 10px; }
+                                                    
+                                                    /* ==============================
+                                                       10. MENU: TABUNGAN (SAVINGS)
+                                                       ============================== */
+                                                    .savings-header {
+                                                        display: flex;
+                                                        justify-content: space-between;
+                                                        align-items: center;
+                                                        margin-bottom: 15px;
+                                                    }
+                                            
+                                                    .saving-item {
+                                                        background: var(--card-bg);
+                                                        padding: 20px;
+                                                        margin-bottom: 15px;
+                                                        border-radius: 16px;
+                                                        border: var(--border-accent); /* Border Tema */
+                                                    }
+                                            
+                                                    .saving-info {
+                                                        display: flex;
+                                                        justify-content: space-between;
+                                                        margin-bottom: 10px;
+                                                    }
+                                                    
+                                                    .saving-title-group { display: flex; flex-direction: column; }
+                                                    .saving-label { font-size: 14px; color: var(--text-secondary); }
+                                                    .saving-name { font-size: 18px; font-weight: bold; color: var(--accent-color); margin-top: 2px;}
+                                                    .saving-target { font-size: 12px; color: var(--text-secondary); margin-top: 4px;}
+                                                    
+                                                    .saving-numbers { text-align: right; }
+                                                    .saving-current { font-size: 20px; font-weight: bold; color: var(--text-primary); }
+                                            
+                                                    .progress-container {
+                                                        width: 100%;
+                                                        height: 10px;
+                                                        background-color: var(--border-color);
+                                                        border-radius: 5px;
+                                                        margin: 10px 0;
+                                                        overflow: hidden;
+                                                    }
+                                                    
+                                                    .progress-bar {
+                                                        height: 100%;
+                                                        background-color: var(--accent-color);
+                                                        width: 0%;
+                                                        border-radius: 5px;
+                                                        transition: width 0.5s ease;
+                                                    }
+                                                    
+                                                    .saving-percentage { font-size: 12px; color: var(--text-secondary); text-align: right; }
+                                            
+                                                    .saving-actions { display: flex; gap: 10px; margin-top: 15px; }
+                                                    .saving-actions .btn { flex: 1; padding: 10px; font-size: 14px; }
+                                            
+                                                    /* Modal Overlay */
+                                                    .modal {
+                                                        display: none;
+                                                        position: fixed;
+                                                        top: 0;
+                                                        left: 0;
+                                                        width: 100%;
+                                                        height: 100%;
+                                                        background: rgba(0,0,0,0.5);
+                                                        z-index: 2000;
+                                                        justify-content: center;
+                                                        align-items: center;
+                                                        opacity: 0;
+                                                        transition: opacity 0.3s;
+                                                    }
+                                                    .modal.open { display: flex; opacity: 1; }
+                                                    .modal-content {
+                                                        background: var(--card-bg);
+                                                        padding: 25px;
+                                                        border-radius: 16px;
+                                                        width: 90%;
+                                                        max-width: 400px;
+                                                        transform: scale(0.9);
+                                                        transition: transform 0.3s;
+                                                        border: var(--border-accent);
+                                                    }
+                                                    .modal.open .modal-content { transform: scale(1); }
+                                                    .modal-header { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: var(--text-primary); }
+                                                    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+                                                    .modal-actions .btn { flex: 1; }
+                                            
+                                                    /* ==============================
+                                                       11. MENU: LAINNYA (SETTINGS)
+                                                       ============================== */
+                                                    .setting-item {
+                                                        background: var(--card-bg);
+                                                        padding: 15px;
+                                                        margin-bottom: 10px;
+                                                        border-radius: 12px;
+                                                        display: flex;
+                                                        justify-content: space-between;
+                                                        align-items: center;
+                                                        border: var(--border-accent); /* Border Tema */
+                                                    }
+                                                    
+                                                    /* Switch Toggle */
+                                                    .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+                                                    .switch input { opacity: 0; width: 0; height: 0; }
+                                                    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+                                                    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+                                                    input:checked + .slider { background-color: var(--accent-color); }
+                                                    input:checked + .slider:before { transform: translateX(26px); }
+                                            
+                                                    /* Custom Category Management */
+                                                    #customCategoriesList { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px;}
+                                                    .custom-cat-tag {
+                                                        background: rgba(0,0,0,0.05);
+                                                        padding: 4px 8px;
+                                                        border-radius: 4px;
+                                                        font-size: 12px;
+                                                        display: flex;
+                                                        align-items: center;
+                                                        gap: 4px;
+                                                        border: 1px solid var(--border-color);
+                                                    }
+                                                    body.dark-theme .custom-cat-tag { background: rgba(255,255,255,0.1); }
+                                                    .remove-cat { cursor: pointer; color: red; font-weight: bold;}
+                                            
+                                                    /* Footer Note */
+                                                    .footer-note { text-align: center; font-size: 12px; color: var(--text-secondary); margin-top: 30px; padding-bottom: 20px;}
+                                            
+                                                </style>
+                                            </head>
+                                            <body>
+                                            
+                                            <div class="container">
+                                                <div class="app-header">
+                                                    <div>
+                                                        <div class="greeting">Halo, Rizki! 👋</div>
+                                                        <div class="header-title">Dompet Harian</div>
+                                                    </div>
+                                                    <!-- Tombol Tema Malam Manual (Opsional, di luar otomatis) -->
+                                                    <!-- <button class="btn-action" onclick="toggleTheme()" id="theme-toggle">🌙</button> -->
+                                                </div>
+                                            
+                                                <!-- Kartu Saldo Utama -->
+                                                <div class="saldo-card card">
+                                                    <div class="saldo-label">Total Saldo Anda</div>
+                                                    <div class="saldo-value" id="total-saldo">Rp 0</div>
+                                                </div>
+                                            
+                                                <!-- ==============================
+                                                     HALAMAN: DASHBOARD
+                                                     ============================== -->
+                                                <div id="page-dashboard" class="page active">
+                                                    <h2>Ringkasan Bulan Ini</h2>
+                                                    <div class="summary-cards">
+                                                        <div class="summary-card card">
+                                                            <div class="summary-title">Pemasukan</div>
+                                                            <div class="summary-value income-value" id="summary-income">Rp 0</div>
+                                                        </div>
+                                                        <div class="summary-card card">
+                                                            <div class="summary-title">Pengeluaran</div>
+                                                            <div class="summary-value expense-value" id="summary-expense">Rp 0</div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <h2>Riwayat Cepat</h2>
+                                                    <ul class="history-list" id="dashboard-history-list">
+                                                        <!-- Data diisi JS -->
+                                                    </ul>
+                                                    <button class="btn btn-block" onclick="showPage('history')">Lihat Semua Riwayat</button>
+                                                </div>
+                                            
+                                                <!-- ==============================
+                                                     HALAMAN: TAMBAH TRANSAKSI
+                                                     ============================== -->
+                                                <div id="page-add" class="page">
+                                                    <div class="card">
+                                                        <h2>Tambah Transaksi</h2>
+                                                        
+                                                        <div class="type-selector">
+                                                            <div class="type-btn active income" id="type-income" onclick="setTransactionType('income')">Pemasukan (+)</div>
+                                                            <div class="type-btn expense" id="type-expense" onclick="setTransactionType('expense')">Pengeluaran (-)</div>
+                                                        </div>
+                                            
+                                                        <input type="hidden" id="trans-type" value="income">
+                                            
+                                                        <label>Nama/Deskripsi Transaksi</label>
+                                                        <input type="text" id="trans-name" placeholder="Contoh: Gaji Bulanan / Beli Makan">
+                                            
+                                                        <label>Jumlah (Rp)</label>
+                                                        <input type="number" id="trans-amount" placeholder="100000">
+                                            
+                                                        <label>Kategori</label>
+                                                        <select id="trans-category">
+                                                            <!-- Opsi diisi JS, default & kustom -->
+                                                        </select>
+                                                        
+                                                        <label>Tanggal</label>
+                                                        <input type="date" id="trans-date">
+                                            
+                                                        <button class="btn btn-block" onclick="saveTransaction()">Simpan Transaksi</button>
+                                                    </div>
+                                                </div>
+                                            
+                                                <!-- ==============================
+                                                     HALAMAN: RIWAYAT
+                                                     ============================== -->
+                                                <div id="page-history" class="page">
+                                                    <div class="history-controls card">
+                                                        <input type="text" class="search-box" id="history-search" placeholder="Cari riwayat..." onkeyup="loadHistoryList()">
+                                                        <select id="history-filter-month" onchange="loadHistoryList()">
+                                                            <!-- Bulan options -->
+                                                        </select>
+                                                    </div>
+                                                    <ul class="history-list" id="full-history-list">
+                                                        <!-- Data diisi JS -->
+                                                    </ul>
+                                                </div>
+                                            
+                                                <!-- ==============================
+                                                     HALAMAN: TABUNGAN
+                                                     ============================== -->
+                                                <div id="page-savings" class="page">
+                                                    <div class="savings-header">
+                                                        <h2>Target Tabungan</h2>
+                                                        <button class="btn" onclick="openNewSavingModal()">+ Tambah Target</button>
+                                                    </div>
+                                                    <div id="savings-list">
+                                                        <!-- Item tabungan diisi JS -->
+                                                    </div>
+                                                </div>
+                                            
+                                                <!-- ==============================
+                                                     HALAMAN: LAINNYA (PENGATURAN)
+                                                     ============================== -->
+                                                <div id="page-settings" class="page">
+                                                    <h2>Pengaturan</h2>
+                                            
+                                                    <div class="setting-item">
+                                                        <div>
+                                                            <div>Tema Gelap Otomatis</div>
+                                                            <small style="color:var(--text-secondary)">Aktifkan berdasarkan waktu (18:00 - 06:00)</small>
+                                                        </div>
+                                                        <label class="switch">
+                                                            <input type="checkbox" id="dark-mode-switch" onchange="toggleAutoTheme()">
+                                                            <span class="slider"></span>
+                                                        </label>
+                                                    </div>
+                                            
+                                                    <div class="setting-item card" style="display:block;">
+                                                        <label>Kelola Kategori Pengeluaran</label>
+                                                        <div style="display:flex; gap:10px;">
+                                                            <input type="text" id="new-category-name" placeholder="Nama kategori baru">
+                                                            <!-- Tambahkan input untuk emoji -->
+                                                            <input type="text" id="new-category-emoji" placeholder="Emoji (contoh: 🍽️)" style="width:80px;">
+                                                        </div>
+                                                        <button class="btn" onclick="addNewCustomCategory()" style="padding:8px;">Tambah Kategori</button>
+                                                        <div id="customCategoriesList">
+                                                            <!-- Tag kategori kustom -->
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div class="setting-item card" style="display:block; margin-top:20px;">
+                                                        <label>Backup Data (JSON)</label>
+                                                        <textarea id="backup-data" rows="5" readonly style="font-size:10px;"></textarea>
+                                                        <div class="modal-actions">
+                                                            <button class="btn" onclick="copyBackupData()">Salin Data</button>
+                                                            <button class="btn btn-secondary" onclick="restoreData()">Pulihkan Data</button>
+                                                        </div>
+                                                        <input type="file" id="restore-file" style="display:none;" onchange="handleFileImport(this)">
+                                                    </div>
+                                            
+                                                    <div class="footer-note">Dompet Harian v1.0 | Dibuat untuk Anda</div>
+                                                </div>
+                                            
+                                                <!-- ==============================
+                                                     NAVIGATION BAR BAWAH
+                                                     ============================== -->
+                                                <nav class="nav-bar card">
+                                                    <button class="nav-item active" onclick="showPage('dashboard')">
+                                                        <span class="nav-icon">🏠</span>
+                                                        Dashboard
+                                                    </button>
+                                                    <button class="nav-item" onclick="showPage('add')">
+                                                        <span class="nav-icon">➕</span>
+                                                        Tambah
+                                                    </button>
+                                                    <button class="nav-item" onclick="showPage('history')">
+                                                        <span class="nav-icon">📜</span>
+                                                        Riwayat
+                                                    </button>
+                                                    <button class="nav-item" onclick="showPage('savings')">
+                                                        <span class="nav-icon">💰</span>
+                                                        Tabungan
+                                                    </button>
+                                                    <button class="nav-item" onclick="showPage('settings')">
+                                                        <span class="nav-icon">⚙️</span>
+                                                        Lainnya
+                                                    </button>
+                                                </nav>
+                                            </div>
+                                            
+                                            <!-- MODAL: TAMBAH/EDIT TABUNGAN -->
+                                            <div class="modal" id="saving-modal">
+                                                <div class="modal-content">
+                                                    <div class="modal-header" id="modal-saving-title">Tambah Target Tabungan</div>
+                                                    <input type="hidden" id="saving-edit-index" value="-1">
+                                                    
+                                                    <label>Tujuan Tabungan</label>
+                                                    <input type="text" id="saving-name" placeholder="Contoh: Dana Liburan">
+                                                    
+                                                    <label>Jumlah Target (Rp)</label>
+                                                    <input type="number" id="saving-target" placeholder="10000000">
+                                            
+                                                    <label>Saldo Saat Ini (Rp) - Opsional</label>
+                                                    <input type="number" id="saving-current" placeholder="1000000">
+                                                    
+                                                    <div class="modal-actions">
+                                                        <button class="btn" onclick="saveSavingTarget()">Simpan</button>
+                                                        <button class="btn btn-secondary" onclick="closeSavingModal()">Batal</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            
+                                            <script>
+                                                // ==============================
+                                                // INISIALISASI DATA & STATE
+                                                // ==============================
+                                                let transactions = JSON.parse(localStorage.getItem('dh_transactions')) || [];
+                                                let savings = JSON.parse(localStorage.getItem('dh_savings')) || [];
+                                                
+                                                // Kategori Default
+                                                let defaultCategories = {
+                                                    income: { 'Gaji': '💼', 'Bonus': '💰', 'Lainnya': '📥' },
+                                                    expense: { 'Makanan': '🍽️', 'Transport': '🚗', 'Belanja': '🛍️', 'Tagihan': '💡', 'Lainnya': '💸' }
+                                                };
+                                                
+                                                // Ambil kategori kustom dari localStorage, atau gunakan default jika belum ada
+                                                let customCategories = JSON.parse(localStorage.getItem('dh_custom_categories')) || { income: {}, expense: {} };
+                                            
+                                                // Gabungkan Kategori untuk dropdown
+                                                function getAllCategories(type) {
+                                                    return { ...defaultCategories[type], ...customCategories[type] };
+                                                }
+                                            
+                                                let currentType = 'income';
+                                            
+                                                // ==============================
+                                                // TEMA (DARK/LIGHT MODE) OTOMATIS
+                                                // ==============================
+                                                const autoThemeSwitch = document.getElementById('dark-mode-switch');
+                                                let isAutoThemeEnabled = localStorage.getItem('dh_auto_theme') === 'true';
+                                                autoThemeSwitch.checked = isAutoThemeEnabled;
+                                            
+                                                function applyAutoTheme() {
+                                                    const hour = new Date().getHours();
+                                                    // Anggap "malam" adalah jam 6 sore (18:00) sampai 6 pagi (06:00)
+                                                    if (hour >= 18 || hour < 6) {
+                                                        document.body.classList.add('dark-theme');
+                                                    } else {
+                                                        document.body.classList.remove('dark-theme');
+                                                    }
+                                                }
+                                            
+                                                if (isAutoThemeEnabled) {
+                                                    applyAutoTheme();
+                                                    // Cek setiap menit
+                                                    setInterval(applyAutoTheme, 60000); 
+                                                }
+                                            
+                                                function toggleAutoTheme() {
+                                                    isAutoThemeEnabled = autoThemeSwitch.checked;
+                                                    localStorage.setItem('dh_auto_theme', isAutoThemeEnabled);
+                                                    if (isAutoThemeEnabled) {
+                                                        applyAutoTheme();
+                                                    } else {
+                                                        // Jika dimatikan, kembali ke tema terang default
+                                                        document.body.classList.remove('dark-theme');
+                                                    }
+                                                }
+                                            
+                                                // Tema Manual (Tidak diminta secara spesifik, tapi bagus untuk debugging)
+                                                /*
+                                                function toggleTheme() {
+                                                    document.body.classList.toggle('dark-theme');
+                                                }
+                                                */
+                                            
+                                                // ==============================
+                                                // KATEGORI KUSTOM
+                                                // ==============================
+                                                function renderCustomCategoriesSettings() {
+                                                    const container = document.getElementById('customCategoriesList');
+                                                    container.innerHTML = '';
+                                            
+                                                    // Gabungkan untuk ditampilkan di pengaturan
+                                                    let allCats = { ...customCategories.income, ...customCategories.expense };
+                                                    
+                                                    // Tandai kategori mana yang expense dan income
+                                                    let incomeCats = Object.keys(customCategories.income);
+                                                    let expenseCats = Object.keys(customCategories.expense);
+                                            
+                                                    for (let cat in allCats) {
+                                                        let type = expenseCats.includes(cat) ? 'expense' : 'income';
+                                                        let tag = document.createElement('div');
+                                                        tag.className = 'custom-cat-tag';
+                                                        tag.innerHTML = `${allCats[cat]} ${cat} (${type === 'income' ? '+' : '-'}) <span class="remove-cat" onclick="removeCustomCategory('${cat}', '${type}')">&times;</span>`;
+                                                        container.appendChild(tag);
+                                                    }
+                                                }
+                                            
+                                                function addNewCustomCategory() {
+                                                    const name = document.getElementById('new-category-name').value.trim();
+                                                    const emoji = document.getElementById('new-category-emoji').value.trim();
+                                                    const type = document.getElementById('trans-type').value; // Ambil tipe yang sedang aktif di form tambah
+                                            
+                                                    if (!name || !emoji) {
+                                                        alert('Nama kategori dan emoji harus diisi.');
+                                                        return;
+                                                    }
+                                            
+                                                    // Cek apakah sudah ada di default
+                                                            if (defaultCategories[type][name]) {
+                                                         alert('Kategori ini sudah ada di bawaan.');
+                                                        return;
+                                                    }
+                                            
+                                                    // Tambahkan ke objek kustom
+                                                    customCategories[type][name] = emoji;
+                                                    localStorage.setItem('dh_custom_categories', JSON.stringify(customCategories));
+                                                    
+                                                    document.getElementById('new-category-name').value = '';
+                                                    document.getElementById('new-category-emoji').value = '';
+                                                    
+                                                    renderCustomCategoriesSettings();
+                                                    updateCategoryDropdown(); // Update dropdown di form tambah
+                                                }
+                                            
+                                                function removeCustomCategory(name, type) {
+                                                    if (confirm(`Hapus kategori "${name}"?`)) {
+                                                        delete customCategories[type][name];
+                                                        localStorage.setItem('dh_custom_categories', JSON.stringify(customCategories));
+                                                        renderCustomCategoriesSettings();
+                                                        updateCategoryDropdown();
+                                                    }
+                                                }
+                                            
+                                                // ==============================
+                                                // FUNGSI UMUM & NAVIGASI
+                                                // ==============================
+                                                function showPage(pageId) {
+                                                    // Sembunyikan semua page
+                                                    document.querySelectorAll('.page').forEach(page => {
+                                                        page.classList.remove('active');
+                                                    });
+                                                    // Nonaktifkan semua nav item
+                                                    document.querySelectorAll('.nav-item').forEach(item => {
+                                                        item.classList.remove('active');
+                                                    });
+                                            
+                                                    // Tampilkan page yang dituju
+                                                    document.getElementById(`page-${pageId}`).classList.add('active');
+                                                    
+                                                    // Aktifkan nav item yang sesuai
+                                                    let navIndex = 0;
+                                                    if (pageId === 'add') navIndex = 1;
+                                                    else if (pageId === 'history') navIndex = 2;
+                                                    else if (pageId === 'savings') navIndex = 3;
+                                                    else if (pageId === 'settings') navIndex = 4;
+                                                    
+                                                    document.querySelectorAll('.nav-item')[navIndex].classList.add('active');
+                                            
+                                                    // Load data spesifik jika perlu
+                                                    if (pageId === 'dashboard') loadDashboard();
+                                                    if (pageId === 'history') loadHistoryList();
+                                                    if (pageId === 'savings') loadSavingsList();
+                                                    if (pageId === 'settings') renderCustomCategoriesSettings();
+                                                }
+                                            
+                                                // Format Rupiah
+                                                function formatRupiah(angka) {
+                                                    return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                                                }
+                                                
+                                                // Ubah string "Rp 100.000" menjadi angka 100000
+                                                function parseRupiah(rupiahString) {
+                                                    return parseInt(rupiahString.replace(/[^0-9]/g, ''), 10) || 0;
+                                                }
+                                            
+                                                // ==============================
+                                                // MANAJEMEN TRANSAKSI
+                                                // ==============================
+                                                function setTransactionType(type) {
+                                                    currentType = type;
+                                                    document.getElementById('trans-type').value = type;
+                                                    const incomeBtn = document.getElementById('type-income');
+                                                    const expenseBtn = document.getElementById('type-expense');
+                                                    
+                                                    if (type === 'income') {
+                                                        incomeBtn.classList.add('active', 'income');
+                                                        expenseBtn.classList.remove('active', 'expense');
+                                                    } else {
+                                                        expenseBtn.classList.add('active', 'expense');
+                                                        incomeBtn.classList.remove('active', 'income');
+                                                    }
+                                                    updateCategoryDropdown();
+                                                }
+                                            
+                                                function updateCategoryDropdown() {
+                                                    const dropdown = document.getElementById('trans-category');
+                                                    dropdown.innerHTML = '';
+                                                    let cats = getAllCategories(currentType);
+                                                    for (let catName in cats) {
+                                                        let option = document.createElement('option');
+                                                        option.value = catName;
+                                                        option.textContent = `${cats[catName]} ${catName}`;
+                                                        dropdown.appendChild(option);
+                                                    }
+                                                }
+                                            
+                                                function saveTransaction() {
+                                                    const type = document.getElementById('trans-type').value;
+                                                    const name = document.getElementById('trans-name').value;
+                                                    const amountStr = document.getElementById('trans-amount').value;
+                                                    const category = document.getElementById('trans-category').value;
+                                                    const date = document.getElementById('trans-date').value || new Date().toISOString().split('T')[0];
+                                            
+                                                    if (!name || !amountStr || amountStr <= 0) {
+                                                        alert('Harap isi nama dan jumlah transaksi yang valid.');
+                                                        return;
+                                                    }
+                                            
+                                                    const amount = parseInt(amountStr, 10);
+                                            
+                                                    const transaction = {
+                                                        id: Date.now(),
+                                                        type: type,
+                                                        name: name,
+                                                        amount: amount,
+                                                        category: category,
+                                                        date: date
+                                                    };
+                                            
+                                                    transactions.push(transaction);
+                                                    // Simpan ke localStorage
+                                                    localStorage.setItem('dh_transactions', JSON.stringify(transactions));
+                                                    
+                                                    // Reset form
+                                                    document.getElementById('trans-name').value = '';
+                                                    document.getElementById('trans-amount').value = '';
+                                                    document.getElementById('trans-date').value = '';
+                                                    
+                                                    alert('Transaksi berhasil disimpan!');
+                                                    showPage('dashboard');
+                                                }
+                                            
+                                                function deleteTransaction(id) {
+                                                    if (confirm('Hapus transaksi ini?')) {
+                                                        transactions = transactions.filter(t => t.id !== id);
+                                                        localStorage.setItem('dh_transactions', JSON.stringify(transactions));
+                                                        loadHistoryList();
+                                                        loadDashboard();
+                                                    }
+                                                }
+                                            
+                                                // ==============================
+                                                // DASHBOARD
+                                                // ==============================
+                                                function loadDashboard() {
+                                                    // Hitung Saldo Total
+                                                    let totalSaldo = 0;
+                                                    let incomeMonth = 0;
+                                                    let expenseMonth = 0;
+                                            
+                                                    const now = new Date();
+                                                    const currentMonth = now.getMonth();
+                                                    const currentYear = now.getFullYear();
+                                            
+                                                    transactions.forEach(t => {
+                                                        if (t.type === 'income') {
+                                                            totalSaldo += t.amount;
+                                                        } else {
+                                                            totalSaldo -= t.amount;
+                                                        }
+                                            
+                                                        // Hitung Bulan Ini
+                                                        const tDate = new Date(t.date);
+                                                        if (tDate.getMonth() === currentMonth && tDate.getFullYear() === currentYear) {
+                                                            if (t.type === 'income') incomeMonth += t.amount;
+                                                            else expenseMonth += t.amount;
+                                                        }
+                                                    });
+                                            
+                                                    document.getElementById('total-saldo').textContent = formatRupiah(totalSaldo);
+                                                    document.getElementById('summary-income').textContent = formatRupiah(incomeMonth);
+                                                    document.getElementById('summary-expense').textContent = formatRupiah(expenseMonth);
+                                            
+                                                    // Load Riwayat Cepat (5 Terakhir)
+                                                    const dashboardList = document.getElementById('dashboard-history-list');
+                                                    dashboardList.innerHTML = '';
+                                                    
+                                                    // Urutkan dari yang terbaru
+                                                    const sortedTransactions = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+                                                    const latestTransactions = sortedTransactions.slice(0, 5);
+                                            
+                                                    latestTransactions.forEach(t => {
+                                                        renderHistoryItem(dashboardList, t, true);
+                                                    });
+                                                }
+                                            
+                                                // Render Item Riwayat
+                                                function renderHistoryItem(container, t, isDashboard = false) {
+                                                    const li = document.createElement('li');
+                                                    li.className = 'history-item';
+                                                    li.onclick = () => deleteTransaction(t.id); // Klik untuk hapus (opsional)
+                                            
+                                                    const allCats = { ...defaultCategories.income, ...defaultCategories.expense, ...customCategories.income, ...customCategories.expense };
+                                                    const icon = allCats[t.category] || (t.type === 'income' ? '📥' : '💸');
+                                            
+                                                    const amountClass = t.type === 'income' ? 'income' : 'expense';
+                                                    const prefix = t.type === 'income' ? '+' : '-';
+                                            
+                                                    li.innerHTML = `
+                                                        <div class="item-left">
+                                                            <div class="item-icon">${icon}</div>
+                                                            <div class="item-details">
+                                                                <span class="item-title">${t.name}</span>
+                                                                ${!isDashboard ? '<span class="item-category">Kategori: ' + t.category + '</span>' : ''}
+                                                            </div>
+                                                        </div>
+                                                        <div class="item-right">
+                                                            <div class="item-amount ${amountClass}">${prefix} ${formatRupiah(t.amount)}</div>
+                                                            <div class="item-date">${t.date}</div>
+                                                        </div>
+                                                    `;
+                                                    container.appendChild(li);
+                                                }
+                                            
+                                                // ==============================
+                                                // RIWAYAT (HISTORY)
+                                                // ==============================
+                                                function loadHistoryList() {
+                                                    const searchTerm = document.getElementById('history-search').value.toLowerCase();
+                                                    const filterMonth = document.getElementById('history-filter-month').value;
+                                                    const historyList = document.getElementById('full-history-list');
+                                                    historyList.innerHTML = '';
+                                            
+                                                    // Filter dan Urutkan
+                                                    let filteredTransactions = transactions.filter(t => {
+                                                        const matchSearch = t.name.toLowerCase().includes(searchTerm) || t.category.toLowerCase().includes(searchTerm);
+                                                        let matchMonth = true;
+                                                        if (filterMonth !== 'all') {
+                                                            const tMonth = t.date.substring(0, 7); // YYYY-MM
+                                                            matchMonth = (tMonth === filterMonth);
+                                                        }
+                                                        return matchSearch && matchMonth;
+                                                    });
+                                            
+                                                    filteredTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+                                            
+                                                    filteredTransactions.forEach(t => {
+                                                        renderHistoryItem(historyList, t, false);
+                                                    });
+                                                }
+                                            
+                                                // Setup Filter Bulan
+                                                function setupMonthFilter() {
+                                                    const filterSelect = document.getElementById('history-filter-month');
+                                                    filterSelect.innerHTML = '<option value="all">Semua Bulan</option>';
+                                                    
+                                                    // Ambil bulan unik dari transaksi
+                                                    const months = [...new Set(transactions.map(t => t.date.substring(0, 7)))].sort().reverse();
+                                                    
+                                                    months.forEach(m => {
+                                                        const option = document.createElement('option');
+                                                        option.value = m;
+                                                        // Format YYYY-MM jadi Nama Bulan Tahun
+                                                        const dateObj = new Date(m + '-01');
+                                                        option.textContent = dateObj.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+                                                        filterSelect.appendChild(option);
+                                                    });
+                                                }
+                                            
+                                                // Override showPage untuk History agar memuat filter dengan benar
+                                                const originalShowPage = showPage;
+                                                showPage = function(pageId) {
+                                                    originalShowPage(pageId);
+                                                    if (pageId === 'history') {
+                                                        setupMonthFilter();
+                                                        loadHistoryList();
+                                                    }
+                                                }
+                                            
+                                                // ==============================
+                                                // TABUNGAN (SAVINGS)
+                                                // ==============================
+                                                const savingModal = document.getElementById('saving-modal');
+                                                
+                                                function loadSavingsList() {
+                                                    const savingsList = document.getElementById('savings-list');
+                                                    savingsList.innerHTML = '';
+                                            
+                                                    savings.forEach((s, index) => {
+                                                        const percentage = s.target > 0 ? Math.min((s.current / s.target) * 100, 100) : 0;
+                                                        
+                                                        const div = document.createElement('div');
+                                                        div.className = 'saving-item card';
+                                                        div.innerHTML = `
+                                                            <div class="saving-info">
+                                                                <div class="saving-title-group">
+                                                                    <div class="saving-label">Tujuan</div>
+                                                                    <span class="saving-name">${s.name}</span>
+                                                                    <div class="saving-target">Target: ${formatRupiah(s.target)}</div>
+                                                                </div>
+                                                                <div class="saving-numbers">
+                                                                    <div class="saving-label">Terkumpul</div>
+                                                                    <span class="saving-current">${formatRupiah(s.current)}</span>
+                                                                </div>
+                                                            </div>
+                                                            <div class="progress-container">
+                                                                <div class="progress-bar" style="width: ${percentage}%"></div>
+                                                            </div>
+                                                            <div class="saving-percentage">${percentage.toFixed(1)}% tercapai</div>
+                                                            <div class="saving-actions">
+                                                                <button class="btn" onclick="openEditSavingModal(${index})">Edit</button>
+                                                                <button class="btn" onclick="addSavingProgress(${index})">+ Tambah Saldo</button>
+                                                                <button class="btn btn-secondary" onclick="deleteSavingTarget(${index})">Hapus</button>
+                                                            </div>
+                                                        `;
+                                                        savingsList.appendChild(div);
+                                                    });
+                                                }
+                                            
+                                                function openNewSavingModal() {
+                                                    document.getElementById('saving-edit-index').value = '-1';
+                                                    document.getElementById('modal-saving-title').textContent = 'Tambah Target Tabungan';
+                                                    document.getElementById('saving-name').value = '';
+                                                    document.getElementById('saving-target').value = '';
+                                                    document.getElementById('saving-current').value = '';
+                                                    savingModal.classList.add('open');
+                                                }
+                                                
+                                                function openEditSavingModal(index) {
+                                                    const s = savings[index];
+                                                    document.getElementById('saving-edit-index').value = index;
+                                                    document.getElementById('modal-saving-title').textContent = 'Edit Target Tabungan';
+                                                    document.getElementById('saving-name').value = s.name;
+                                                    document.getElementById('saving-target').value = s.target;
+                                                    document.getElementById('saving-current').value = s.current;
+                                                    savingModal.classList.add('open');
+                                                }
+                                            
+                                                function closeSavingModal() {
+                                                    savingModal.classList.remove('open');
+                                                }
+                                            
+                                                function saveSavingTarget() {
+                                                    const index = document.getElementById('saving-edit-index').value;
+                                                    const name = document.getElementById('saving-name').value;
+                                                    const targetStr = document.getElementById('saving-target').value;
+                                                    const currentStr = document.getElementById('saving-current').value;
+                                            
+                                                    if (!name || !targetStr) {
+                                                        alert('Harap isi nama tujuan dan jumlah target.');
+                                                        return;
+                                                    }
+                                            
+                                                    const target = parseInt(targetStr, 10);
+                                                    const current = parseInt(currentStr, 10) || 0;
+                                            
+                                                    if (target <= 0) {
+                                                        alert('Target harus lebih dari 0.');
+                                                        return;
+                                                    }
+                                            
+                                                    if (index === '-1') {
+                                                        // Tambah Baru
+                                                        savings.push({ name: name, target: target, current: current });
+                                                    } else {
+                                                        // Edit
+                                                        savings[index] = { name: name, target: target, current: current };
+                                                    }
+                                            
+                                                    localStorage.setItem('dh_savings', JSON.stringify(savings));
+                                                    closeSavingModal();
+                                                    loadSavingsList();
+                                                }
+                                            
+                                                function deleteSavingTarget(index) {
+                                                    if (confirm('Hapus target tabungan ini?')) {
+                                                        savings.splice(index, 1);
+                                                        localStorage.setItem('dh_savings', JSON.stringify(savings));
+                                                        loadSavingsList();
+                                                    }
+                                                }
+                                            
+                                                function addSavingProgress(index) {
+                                                    const amountStr = prompt('Masukkan jumlah saldo yang ingin ditambahkan ke tabungan:');
+                                                    if (amountStr === null) return; // Batal
+                                                    const amount = parseInt(amountStr, 10);
+                                                    if (isNaN(amount) || amount <= 0) {
+                                                        alert('Jumlah tidak valid.');
+                                                        return;
+                                                    }
+                                            
+                                                    savings[index].current += amount;
+                                                    localStorage.setItem('dh_savings', JSON.stringify(savings));
+                                                    loadSavingsList();
+                                                    alert('Saldo tabungan berhasil ditambahkan!');
+                                                }
+                                            
+                                                // ==============================
+                                                // BACKUP & RESTORE DATA
+                                                // ==============================
+                                                function updateBackupTextarea() {
+                                                    const backupData = {
+                                                        transactions: transactions,
+                                                        savings: savings,
+                                                        customCategories: customCategories
+                                                    };
+                                                    document.getElementById('backup-data').value = JSON.stringify(backupData);
+                                                }
+                                            
+                                                function copyBackupData() {
+                                                    updateBackupTextarea();
+                                                    const textarea = document.getElementById('backup-data');
+                                                    textarea.select();
+                                                    textarea.setSelectionRange(0, 99999); /* Untuk mobile */
+                                                    document.execCommand('copy');
+                                                    alert('Data telah disalin ke clipboard. Simpan teks ini di tempat aman.');
+                                                }
+                                            
+                                                function restoreData() {
+                                                    const json = prompt('Tempelkan data backup JSON Anda di sini:');
+                                                    if (!json) return;
+                                                    try {
+                                                        const data = JSON.parse(json);
+                                                        if (data.transactions && data.savings) {
+                                                            if (confirm('Memulihkan data akan menimpa data saat ini. Lanjutkan?')) {
+                                                                transactions = data.transactions;
+                                                                savings = data.savings;
+                                                                customCategories = data.customCategories || { income: {}, expense: {} };
+                                                                localStorage.setItem('dh_transactions', JSON.stringify(transactions));
+                                                                localStorage.setItem('dh_savings', JSON.stringify(savings));
+                                                                localStorage.setItem('dh_custom_categories', JSON.stringify(customCategories));
+                                                                alert('Data berhasil dipulihkan! Halaman akan dimuat ulang.');
+                                                                location.reload();
+                                                            }
+                                                        } else {
+                                                            alert('Format data JSON tidak valid.');
+                                                        }
+                                                    } catch (e) {
+                                                        alert('JSON tidak valid: ' + e.message);
+                                                    }
+                                                }
+                                            
+                                                // Alternatif Restore via File
+                                                /*
+                                                function handleFileImport(input) {
+                                                    const file = input.files[0];
+                                                    if (!file) return;
+                                                    const reader = new FileReader();
+                                                    reader.onload = function(e) {
+                                                        try {
+                                                            const data = JSON.parse(e.target.result);
+                                                             if (data.transactions && data.savings) {
+                                                                 if (confirm('Memulihkan data akan menimpa data saat ini. Lanjutkan?')) {
+                                                                    // ... (sama seperti restoreData)
+                                                                 }
+                                                             } else { alert('Format file tidak valid.'); }
+                                                        } catch (ex) { alert('Gagal membaca file.'); }
+                                                    };
+                                                    reader.readAsText(file);
+                                                }
+                                                */
+                                            
+                                                // ==============================
+                                                // INISIALISASI SAAT MUAT
+                                                // ==============================
+                                                // Jalankan sekali saat halaman dimuat
+                                                applyAutoTheme(); // Pastikan tema sesuai saat buka
+                                                loadDashboard();
+                                                updateCategoryDropdown();
+                                                renderCustomCategoriesSettings();
